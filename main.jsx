@@ -1,9 +1,18 @@
 import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+import { NotFoundPage, PolicyPage } from "./components/PolicyPage.jsx";
+
+const path = window.location.pathname.replace(/\/+$/, "") || "/";
+const page =
+  path === "/"
+    ? <App />
+    : path === "/terms"
+      ? <PolicyPage type="terms" />
+      : path === "/privacy"
+        ? <PolicyPage type="privacy" />
+        : <NotFoundPage />;
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
+  <StrictMode>{page}</StrictMode>
 );

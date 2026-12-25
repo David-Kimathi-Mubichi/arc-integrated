@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import CustomCursor from "./components/CustomCursor";
 import MenuToggle from "./components/MenuToggle";
+import PageLoader from "./components/PageLoader";
 import ServiceCard from "./components/ServiceCard";
+import { CONTACT_EMAIL, WHATSAPP_URL } from "./contact";
 import "./App.css";
 
 const services = [
@@ -68,16 +70,65 @@ const projects = [
   },
 ];
 
-const CONTACT_EMAIL = "";
-const WHATSAPP_URL = "";
+const faqs = [
+  {
+    question: "What does ARC Integrated do?",
+    answer:
+      "We help people and organisations understand technology options, plan practical solutions and deliver software, hardware and custom development work.",
+  },
+  {
+    question: "Who do you work with?",
+    answer:
+      "We work with individuals, startups, small businesses and established organisations. You do not need to have a company to get in touch.",
+  },
+  {
+    question: "Do you only provide software?",
+    answer:
+      "Software is our primary focus, alongside hardware advice and setup, programming, integrations and automation when they fit the need.",
+  },
+  {
+    question: "How does working together begin?",
+    answer:
+      "Start by describing the challenge or idea. We can discuss your requirements, clarify the scope and consider whether ARC Integrated is the right fit before defining next steps.",
+  },
+  {
+    question: "How are projects priced and scheduled?",
+    answer:
+      "Cost and timing depend on the requirements, scope and complexity. We discuss these after understanding the work; no fixed prices or delivery dates are implied by this website.",
+  },
+  {
+    question: "Can I use the contact form to send a request?",
+    answer:
+      "The form currently validates information in your browser only. It does not send or store submissions, so please use the email or WhatsApp links once real contact details have been added.",
+  },
+];
 
 const navLinks = [
   ["Home", "#home"],
   ["About", "#about"],
   ["Services", "#services"],
   ["Projects", "#projects"],
+  ["FAQ", "#faq"],
   ["Contact", "#contact"],
 ];
+
+function formatProjectTimestamp(date) {
+  const day = date.getDate();
+  const dayRemainder = day % 100;
+  const ordinal =
+    dayRemainder >= 11 && dayRemainder <= 13
+      ? "th"
+      : ({ 1: "st", 2: "nd", 3: "rd" }[day % 10] ?? "th");
+  const month = new Intl.DateTimeFormat("en", { month: "long" }).format(date);
+  const time = new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(date);
+
+  return `${day}${ordinal} ${month} ${date.getFullYear()} · ${time}`;
+}
 
 function ArrowIcon({ diagonal = false }) {
   return (
@@ -88,6 +139,24 @@ function ArrowIcon({ diagonal = false }) {
       fill="none"
     >
       <path d="M3.5 10h12m-5-5 5 5-5 5" />
+    </svg>
+  );
+}
+
+function ContactIcon({ type }) {
+  if (type === "email") {
+    return (
+      <svg className="contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="1" />
+        <path d="m4 7 8 6 8-6" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg className="contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5Z" />
+      <path d="M9 8.2c.3-.5.6-.5.9-.5.2 0 .4 0 .5.4l.7 1.6c.1.3 0 .5-.2.7l-.5.6c.6 1.2 1.4 2 2.7 2.6l.6-.7c.2-.2.4-.3.7-.2l1.5.7c.3.1.4.3.4.5 0 .4-.2.8-.5 1.1-.4.4-.9.6-1.5.5-1.1-.2-2.4-.8-3.6-1.9-1.1-1-1.8-2.3-2-3.4-.1-.7.1-1.3.3-1.8Z" />
     </svg>
   );
 }
@@ -187,6 +256,12 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedService, setSelectedService] = useState("");
   const [formFeedback, setFormFeedback] = useState("");
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -236,6 +311,7 @@ function App() {
 
   return (
     <>
+      <PageLoader />
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="#home" aria-label="ARC Integrated home">
@@ -396,6 +472,15 @@ function App() {
               <a className="text-link" href="#contact">
                 Let’s talk about what you need <ArrowIcon />
               </a>
+            </div>
+            <div className="intro-note">
+              <span className="intro-note-label">A PRACTICAL WAY FORWARD</span>
+              <p>Listen closely. Advise clearly. Build for what comes next.</p>
+              <div className="intro-note-steps" aria-label="Listen, advise, deliver">
+                <span>Listen</span>
+                <span>Advise</span>
+                <span>Deliver</span>
+              </div>
             </div>
             <div className="intro-statement">
               <span className="statement-mark">“</span>
@@ -560,6 +645,27 @@ function App() {
           </div>
         </section>
 
+        <section className="faq-section section-pad" id="faq">
+          <div className="section-shell faq-layout">
+            <div className="faq-heading">
+              <p className="eyebrow"><span className="eyebrow-line" />Good to know</p>
+              <h2>Questions,<br /><em>answered.</em></h2>
+              <p>
+                A few useful details about how ARC Integrated approaches
+                technology consulting and project work.
+              </p>
+            </div>
+            <div className="faq-list">
+              {faqs.map(({ question, answer }) => (
+                <details className="faq-item" key={question}>
+                  <summary>{question}</summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="contact-section section-pad" id="contact">
           <div className="section-shell contact-layout">
             <div className="contact-copy">
@@ -572,37 +678,33 @@ function App() {
               <div className="contact-details">
                 <div>
                   <span className="detail-label">EMAIL</span>
-                  {CONTACT_EMAIL ? (
-                    <a className="detail-value" href={`mailto:${CONTACT_EMAIL}`}>
-                      {CONTACT_EMAIL}
-                    </a>
-                  ) : (
-                    <span className="detail-value">Contact details to be added</span>
-                  )}
+                  <a className="detail-value" href={`mailto:${CONTACT_EMAIL}`}>
+                    <ContactIcon type="email" />
+                    {CONTACT_EMAIL}
+                  </a>
                 </div>
                 <div>
                   <span className="detail-label">WHATSAPP</span>
-                  {WHATSAPP_URL ? (
-                    <a
-                      className="detail-value whatsapp-link"
-                      href={WHATSAPP_URL}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      Message us on WhatsApp <ArrowIcon diagonal />
-                    </a>
-                  ) : (
-                    <span className="detail-value">WhatsApp number to be added</span>
-                  )}
+                  <a
+                    className="detail-value whatsapp-link"
+                    href={WHATSAPP_URL}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    <ContactIcon type="whatsapp" />
+                    Add your WhatsApp link <ArrowIcon diagonal />
+                  </a>
                 </div>
               </div>
               <p className="contact-placeholder-note">
-                Contact details are placeholders and should be updated before launch.
+                Sample contact details—replace the email and WhatsApp link before launch.
               </p>
             </div>
             <form className="contact-form" onSubmit={handleSubmit}>
               <div className="form-heading">
-                <span>01 / YOUR PROJECT</span>
+                <span className="form-timestamp" aria-live="off">
+                  {formatProjectTimestamp(currentTime)}
+                </span>
                 <span>All fields marked * are required</span>
               </div>
               <label>
@@ -614,7 +716,7 @@ function App() {
                 <input
                   autoComplete="email"
                   name="email"
-                  placeholder="you@company.com"
+                  placeholder="you-remail@example.com"
                   required
                   type="email"
                 />
@@ -688,6 +790,7 @@ function App() {
               <a href="#about">About</a>
               <a href="#services">Services</a>
               <a href="#projects">Projects</a>
+              <a href="#faq">FAQ</a>
               <a href="#contact">Contact</a>
             </div>
             <div className="footer-column">
@@ -698,17 +801,24 @@ function App() {
             </div>
             <div className="footer-column">
               <span className="footer-label">GET IN TOUCH</span>
-              {CONTACT_EMAIL ? (
-                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-              ) : (
-                <span>Contact details to be added</span>
-              )}
+              <a href={`mailto:${CONTACT_EMAIL}`}>
+                <ContactIcon type="email" />
+                {CONTACT_EMAIL}
+              </a>
+              <a href={WHATSAPP_URL} rel="noreferrer" target="_blank">
+                <ContactIcon type="whatsapp" />
+                WhatsApp link placeholder
+              </a>
               <span>Social profiles to be added</span>
             </div>
           </div>
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} ARC Integrated. All rights reserved.</span>
             <span>Technology. Engineered around you.</span>
+            <div className="footer-legal-links">
+              <a href="/terms">Terms of Service</a>
+              <a href="/privacy">Privacy Policy</a>
+            </div>
             <a href="#home">Back to top ↑</a>
           </div>
         </div>
