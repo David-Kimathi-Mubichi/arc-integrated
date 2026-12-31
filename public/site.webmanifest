@@ -1,0 +1,16 @@
+{
+  "name": "ARC Integrated",
+  "short_name": "ARC",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#142c27",
+  "theme_color": "#142c27",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

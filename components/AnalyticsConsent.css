@@ -1,0 +1,111 @@
+.analytics-consent {
+  position: fixed;
+  z-index: 1100;
+  right: 20px;
+  bottom: 20px;
+  width: min(420px, calc(100vw - 40px));
+  padding: 22px;
+  border: 1px solid rgba(20, 44, 39, 0.2);
+  color: var(--forest, #142c27);
+  background: var(--paper, #fbf9f3);
+  box-shadow: 0 16px 40px rgba(16, 35, 31, 0.18);
+}
+
+.analytics-consent__eyebrow {
+  margin: 0 0 9px;
+  color: var(--accent-ink, #077a6e);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.analytics-consent h2 {
+  margin: 0 0 10px;
+  font-size: 23px;
+  letter-spacing: -0.05em;
+}
+
+.analytics-consent p:not(.analytics-consent__eyebrow) {
+  margin: 0 0 11px;
+  color: var(--muted, #68726c);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.analytics-consent > a {
+  color: var(--accent-ink, #077a6e);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.analytics-consent__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 19px;
+}
+
+.analytics-consent__button,
+.analytics-consent__settings {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid var(--forest, #142c27);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.analytics-consent__button--primary {
+  color: #fff;
+  background: var(--accent-button, #007f73);
+  border-color: var(--accent-button, #007f73);
+}
+
+.analytics-consent__button--secondary {
+  color: var(--forest, #142c27);
+  background: transparent;
+}
+
+.analytics-consent__settings {
+  position: fixed;
+  z-index: 1099;
+  bottom: 16px;
+  left: 16px;
+  min-height: 32px;
+  color: var(--forest, #142c27);
+  background: var(--ivory, #f4f0e6);
+  box-shadow: 0 5px 15px rgba(16, 35, 31, 0.12);
+}
+
+.analytics-consent__button:hover,
+.analytics-consent__settings:hover {
+  border-color: var(--accent-ink, #077a6e);
+}
+
+.analytics-consent__button--primary:hover {
+  color: #fff;
+  background: #00675e;
+}
+
+@media (max-width: 480px) {
+  .analytics-consent {
+    right: 10px;
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    padding: 18px;
+  }
+
+  .analytics-consent__actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analytics-consent__button,
+  .analytics-consent__settings {
+    transition: none;
+  }
+}

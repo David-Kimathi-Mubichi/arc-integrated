@@ -1,16 +1,11 @@
 import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+import AnalyticsConsent from "./components/AnalyticsConsent.jsx";
 import { NotFoundPage, PolicyPage } from "./components/PolicyPage.jsx";
-import { app } from "./firebase";
+import { initializeConfiguredAppCheck } from "./firebaseAppCheck";
 
-void import("firebase/analytics")
-  .then(async ({ getAnalytics, isSupported }) => {
-    if (await isSupported()) getAnalytics(app);
-  })
-  .catch((error) => {
-    console.error("Firebase Analytics initialization failed.", error);
-  });
+void initializeConfiguredAppCheck();
 
 const path = window.location.pathname.replace(/\/+$/, "") || "/";
 const page =
@@ -23,5 +18,8 @@ const page =
         : <NotFoundPage />;
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>{page}</StrictMode>
+  <StrictMode>
+    {page}
+    <AnalyticsConsent />
+  </StrictMode>
 );

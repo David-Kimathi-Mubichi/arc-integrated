@@ -24,6 +24,16 @@ function PolicyNotice() {
   );
 }
 
+function setMetaContent(attribute, name, content) {
+  let meta = document.querySelector(`meta[${attribute}="${name}"]`);
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.setAttribute(attribute, name);
+    document.head.appendChild(meta);
+  }
+  meta.content = content;
+}
+
 export function PolicyPage({ type }) {
   const { title, description } = policyContent[type];
 
@@ -36,6 +46,9 @@ export function PolicyPage({ type }) {
       document.head.appendChild(metaDescription);
     }
     metaDescription.content = description;
+    setMetaContent("property", "og:title", `${title} | ARC Integrated`);
+    setMetaContent("property", "og:description", description);
+    setMetaContent("name", "robots", "noindex, nofollow");
   }, [description, title]);
 
   return (
@@ -57,7 +70,7 @@ export function PolicyPage({ type }) {
         <div className="policy-content">
           <p className="policy-eyebrow">ARC INTEGRATED / {type.toUpperCase()}</p>
           <h1>{title}</h1>
-          <p className="policy-updated">Draft prepared December 25, 2026</p>
+          <p className="policy-updated">Draft for review — last updated date pending approval.</p>
           <PolicyNotice />
 
           {type === "terms" ? <TermsContent /> : <PrivacyContent />}
@@ -180,11 +193,13 @@ function PrivacyContent() {
       <section>
         <h2>Cookies and analytics</h2>
         <p>
-          Firebase Analytics is initialized where supported and may collect
-          usage and device information about visits to this site. Analytics
-          availability, cookies and consent requirements can depend on the
-          browser, region and configuration; review the Firebase documentation
-          and applicable requirements before launch.
+          Optional Firebase Analytics is not initialized until a visitor
+          chooses to allow it. If allowed, it may collect usage and device
+          information about visits to this site. A local browser setting stores
+          the choice, and it can be changed through the Analytics settings
+          control. Analytics availability, cookies and consent requirements can
+          depend on the browser, region and configuration; review the Firebase
+          documentation and applicable requirements before launch.
         </p>
       </section>
       <section>
@@ -211,6 +226,12 @@ function PrivacyContent() {
 export function NotFoundPage() {
   useEffect(() => {
     document.title = "Page not found | ARC Integrated";
+    setMetaContent(
+      "name",
+      "description",
+      "The requested ARC Integrated page could not be found."
+    );
+    setMetaContent("name", "robots", "noindex, nofollow");
   }, []);
 
   return (

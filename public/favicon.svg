@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ARC Integrated">
+  <rect width="64" height="64" rx="12" fill="#142c27"/>
+  <g fill="none" stroke="#f4f0e6" stroke-width="4" stroke-linecap="square">
+    <path d="M17 48V29l7-13v32"/>
+    <path d="M29 48V23l7-13v38"/>
+    <path d="M41 48V17l7-13v44"/>
+  </g>
+</svg>

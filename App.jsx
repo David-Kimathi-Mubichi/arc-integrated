@@ -3,8 +3,9 @@ import CustomCursor from "./components/CustomCursor";
 import MenuToggle from "./components/MenuToggle";
 import PageLoader from "./components/PageLoader";
 import ServiceCard from "./components/ServiceCard";
-import { app } from "./firebase";
 import { CONTACT_EMAIL, WHATSAPP_URL } from "./contact";
+import { CONTACT_SUBMISSION_LIMITS } from "./contactValidation";
+import { submitContactEnquiry } from "./contactSubmission";
 import "./App.css";
 
 const services = [
@@ -312,26 +313,22 @@ function App() {
     setFormFeedback("");
 
     try {
-      const { addDoc, collection, getFirestore, serverTimestamp } = await import(
-        "firebase/firestore"
-      );
-      await addDoc(collection(getFirestore(app), "contactSubmissions"), {
-        name: String(formData.get("name") ?? "").trim(),
-        email: String(formData.get("email") ?? "").trim(),
-        organisation: String(formData.get("organisation") ?? "").trim(),
-        service: String(formData.get("service") ?? "").trim(),
-        budget: String(formData.get("budget") ?? "").trim(),
-        description: String(formData.get("description") ?? "").trim(),
-        createdAt: serverTimestamp(),
+      await submitContactEnquiry({
+        name: formData.get("name"),
+        email: formData.get("email"),
+        organisation: formData.get("organisation"),
+        service: formData.get("service"),
+        budget: formData.get("budget"),
+        description: formData.get("description"),
       });
       form.reset();
       setSelectedService("");
       setFormFeedback("Thanks for getting in touch. Your enquiry has been sent.");
     } catch (error) {
       console.error("Failed to submit contact enquiry.", error);
-      setFormFeedback(
-        "We couldn't send your enquiry. Your details are still in the form; please try again."
-      );
+      setFormFeedback(error.code === "invalid-contact-submission"
+        ? "Please check the required fields and try again."
+        : "We couldn't send your enquiry. Your details are still in the form; please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -737,12 +734,19 @@ function App() {
               </div>
               <label>
                 <span>Full name <b>*</b></span>
-                <input autoComplete="name" name="name" placeholder="Your name" required />
+                <input
+                  autoComplete="name"
+                  maxLength={CONTACT_SUBMISSION_LIMITS.name}
+                  name="name"
+                  placeholder="Your name"
+                  required
+                />
               </label>
               <label>
                 <span>Email address <b>*</b></span>
                 <input
                   autoComplete="email"
+                  maxLength={CONTACT_SUBMISSION_LIMITS.email}
                   name="email"
                   placeholder="you-remail@example.com"
                   required
@@ -753,6 +757,7 @@ function App() {
                 <span>Company or organisation</span>
                 <input
                   autoComplete="organization"
+                  maxLength={CONTACT_SUBMISSION_LIMITS.organisation}
                   name="organisation"
                   placeholder="Where you work (optional)"
                 />
@@ -777,7 +782,11 @@ function App() {
                 </label>
                 <label>
                   <span>Project budget</span>
-                  <input name="budget" placeholder="Optional" />
+                  <input
+                    maxLength={CONTACT_SUBMISSION_LIMITS.budget}
+                    name="budget"
+                    placeholder="Optional"
+                  />
                 </label>
               </div>
               <label>
@@ -786,6 +795,7 @@ function App() {
                   name="description"
                   placeholder="What would you like to solve or build?"
                   required
+                  maxLength={CONTACT_SUBMISSION_LIMITS.description}
                   rows="4"
                 />
               </label>
