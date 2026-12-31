@@ -3,6 +3,7 @@ import CustomCursor from "./components/CustomCursor";
 import MenuToggle from "./components/MenuToggle";
 import PageLoader from "./components/PageLoader";
 import ServiceCard from "./components/ServiceCard";
+import { app } from "./firebase";
 import { CONTACT_EMAIL, WHATSAPP_URL } from "./contact";
 import "./App.css";
 
@@ -99,7 +100,7 @@ const faqs = [
   {
     question: "Can I use the contact form to send a request?",
     answer:
-      "The form currently validates information in your browser only. It does not send or store submissions, so please use the email or WhatsApp links once real contact details have been added.",
+      "Yes. The form sends your project enquiry to ARC Integrated using Firebase Firestore so it can be reviewed and answered. Please do not include confidential or sensitive information.",
   },
 ];
 
@@ -256,6 +257,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedService, setSelectedService] = useState("");
   const [formFeedback, setFormFeedback] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentTime, setCurrentTime] = useState(() => new Date());
 
   useEffect(() => {
@@ -302,11 +304,37 @@ function App() {
     setMenuOpen(false);
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    setFormFeedback(
-      "Your details are valid, but this site is not connected to a submission service yet. No message has been sent."
-    );
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    setIsSubmitting(true);
+    setFormFeedback("");
+
+    try {
+      const { addDoc, collection, getFirestore, serverTimestamp } = await import(
+        "firebase/firestore"
+      );
+      await addDoc(collection(getFirestore(app), "contactSubmissions"), {
+        name: String(formData.get("name") ?? "").trim(),
+        email: String(formData.get("email") ?? "").trim(),
+        organisation: String(formData.get("organisation") ?? "").trim(),
+        service: String(formData.get("service") ?? "").trim(),
+        budget: String(formData.get("budget") ?? "").trim(),
+        description: String(formData.get("description") ?? "").trim(),
+        createdAt: serverTimestamp(),
+      });
+      form.reset();
+      setSelectedService("");
+      setFormFeedback("Thanks for getting in touch. Your enquiry has been sent.");
+    } catch (error) {
+      console.error("Failed to submit contact enquiry.", error);
+      setFormFeedback(
+        "We couldn't send your enquiry. Your details are still in the form; please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -761,12 +789,17 @@ function App() {
                   rows="4"
                 />
               </label>
-              <button className="button button--accent form-submit" type="submit">
-                Validate project details <ArrowIcon />
+              <button
+                className="button button--accent form-submit"
+                disabled={isSubmitting}
+                type="submit"
+              >
+                {isSubmitting ? "Sending enquiry..." : "Send project enquiry"} <ArrowIcon />
               </button>
               <p className="form-disclaimer">
-                This form currently validates your details in this browser only;
-                it does not send or store your message.
+                Submitting sends your details to ARC Integrated and stores them
+                in Firebase Firestore so we can respond. Do not include
+                confidential or sensitive information.
               </p>
               {formFeedback && (
                 <p className="form-feedback" role="status">{formFeedback}</p>

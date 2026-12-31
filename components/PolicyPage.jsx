@@ -148,21 +148,23 @@ function PrivacyContent() {
       <section>
         <h2>Information you submit</h2>
         <p>
-          The contact form currently performs browser-side validation only. It
-          does not transmit or store the information entered. Do not use it to
-          send confidential or sensitive information. If the form is connected
-          to a service later, this policy must be updated before collecting
-          enquiries.
+          If you submit the contact form, ARC Integrated receives your name,
+          email address, optional organisation and budget, selected service and
+          project description. The information is sent to and stored in
+          Firebase Cloud Firestore, a Google service, so ARC Integrated can
+          review and respond to your enquiry. Do not submit confidential or
+          sensitive information.
         </p>
       </section>
       <section>
         <h2>Technical information and hosting</h2>
         <p>
-          The website must be delivered by a hosting provider. That provider may
-          process technical request information, such as IP address, request
-          time and browser details, to serve and protect the site. The actual
-          information and retention period depend on the hosting provider and
-          must be confirmed before launch.
+          The website is delivered by a hosting provider, and Firebase
+          processes information submitted through the contact form. These
+          providers may process technical request information, such as IP
+          address, request time and browser details, to provide and protect
+          their services. Confirm the providers' current practices and
+          applicable data locations before launch.
         </p>
       </section>
       <section>
@@ -178,20 +180,20 @@ function PrivacyContent() {
       <section>
         <h2>Cookies and analytics</h2>
         <p>
-          The site’s frontend does not currently use analytics or intentionally
-          set cookies for tracking. Hosting or third-party services may operate
-          independently; verify their practices and any consent requirements
-          before launch.
+          Firebase Analytics is initialized where supported and may collect
+          usage and device information about visits to this site. Analytics
+          availability, cookies and consent requirements can depend on the
+          browser, region and configuration; review the Firebase documentation
+          and applicable requirements before launch.
         </p>
       </section>
       <section>
         <h2>Retention, choices and changes</h2>
         <p>
-          ARC Integrated does not currently receive or keep contact-form
-          submissions through this website. If data collection is introduced,
-          the purpose, lawful basis where applicable, recipients, retention
-          period and available privacy rights should be documented here before
-          collection begins.
+          Enquiry details are retained in Firestore while ARC Integrated
+          reviews and responds to the request. The business must set and follow
+          a specific retention period, and confirm the applicable lawful basis,
+          recipients and privacy rights before publishing this draft as final.
         </p>
       </section>
       <section>
