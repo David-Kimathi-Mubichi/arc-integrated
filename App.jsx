@@ -258,6 +258,7 @@ function ProjectVisual({ type }) {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const [selectedService, setSelectedService] = useState("");
   const [formFeedback, setFormFeedback] = useState("");
   const [feedbackPhase, setFeedbackPhase] = useState("");
@@ -291,6 +292,40 @@ function App() {
       document.removeEventListener("pointerdown", closeOnOutsideInteraction);
       document.removeEventListener("keydown", closeOnEscape);
     };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    let previousScrollY = window.scrollY;
+    let frameId = 0;
+
+    function handleScroll() {
+      if (frameId) return;
+      frameId = window.requestAnimationFrame(() => {
+        const currentScrollY = window.scrollY;
+        const scrollDelta = currentScrollY - previousScrollY;
+        const header = document.querySelector(".site-header");
+        const headerHasFocus = header?.contains(document.activeElement);
+
+        if (menuOpen || headerHasFocus || currentScrollY < 24 || scrollDelta < -6) {
+          setHeaderHidden(false);
+        } else if (scrollDelta > 6 && currentScrollY > 100) {
+          setHeaderHidden(true);
+        }
+
+        previousScrollY = currentScrollY;
+        frameId = 0;
+      });
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (menuOpen) setHeaderHidden(false);
   }, [menuOpen]);
 
   useEffect(() => {
@@ -425,7 +460,11 @@ function App() {
   return (
     <>
       <PageLoader />
-      <header className="site-header">
+      <header
+        aria-hidden={headerHidden}
+        className={`site-header${headerHidden ? " site-header--hidden" : ""}`}
+        inert={headerHidden}
+      >
         <div className="header-inner">
           <a className="brand" href="#home" aria-label="ARC Integrated home">
             <BrandLogo />

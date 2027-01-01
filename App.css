@@ -101,6 +101,12 @@ textarea:focus-visible {
   background: rgba(244, 240, 230, 0.97);
   border-bottom: 1px solid rgba(20, 44, 39, 0.1);
   backdrop-filter: blur(12px);
+  transition: transform 220ms ease;
+}
+
+.site-header--hidden {
+  pointer-events: none;
+  transform: translateY(-105%);
 }
 
 .header-inner {
