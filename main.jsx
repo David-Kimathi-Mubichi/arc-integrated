@@ -1,7 +1,6 @@
 import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
-import AnalyticsConsent from "./components/AnalyticsConsent.jsx";
 import { NotFoundPage, PolicyPage } from "./components/PolicyPage.jsx";
 import { initializeConfiguredAppCheck } from "./firebaseAppCheck";
 
@@ -18,8 +17,5 @@ const page =
         : <NotFoundPage />;
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    {page}
-    <AnalyticsConsent />
-  </StrictMode>
+  <StrictMode>{page}</StrictMode>
 );

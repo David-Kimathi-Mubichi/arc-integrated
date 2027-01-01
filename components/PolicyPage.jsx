@@ -147,8 +147,7 @@ function TermsContent() {
         <h2>Contact</h2>
         <p>
           For questions about these draft terms, contact{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> after replacing
-          the sample address with a monitored business email.
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </p>
       </section>
     </div>
@@ -162,10 +161,13 @@ function PrivacyContent() {
         <h2>Information you submit</h2>
         <p>
           If you submit the contact form, ARC Integrated receives your name,
-          email address, optional organisation and budget, selected service and
+          email address, optional organisation, selected service and
           project description. The information is sent to and stored in
           Firebase Cloud Firestore, a Google service, so ARC Integrated can
-          review and respond to your enquiry. Do not submit confidential or
+          review and respond to your enquiry. If you choose email and the
+          Apps Script email service is configured, the same form details are
+          also processed by Google Apps Script to email ARC Integrated and
+          send you an acknowledgement. Do not submit confidential or
           sensitive information.
         </p>
       </section>
@@ -191,15 +193,12 @@ function PrivacyContent() {
         </p>
       </section>
       <section>
-        <h2>Cookies and analytics</h2>
+        <h2>Analytics</h2>
         <p>
-          Optional Firebase Analytics is not initialized until a visitor
-          chooses to allow it. If allowed, it may collect usage and device
-          information about visits to this site. A local browser setting stores
-          the choice, and it can be changed through the Analytics settings
-          control. Analytics availability, cookies and consent requirements can
-          depend on the browser, region and configuration; review the Firebase
-          documentation and applicable requirements before launch.
+          Firebase Analytics is not currently initialized by this website. If
+          analytics is added later, this draft must be updated to describe the
+          tool, purpose, consent choice and related data practices before
+          launch.
         </p>
       </section>
       <section>
@@ -215,8 +214,7 @@ function PrivacyContent() {
         <h2>Contact</h2>
         <p>
           For privacy questions, contact{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> after replacing
-          the sample address with a monitored business email.
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </p>
       </section>
     </div>

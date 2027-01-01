@@ -7,7 +7,6 @@ const firebaseConfig = {
   storageBucket: "arc-integrated1.firebasestorage.app",
   messagingSenderId: "373377377835",
   appId: "1:373377377835:web:ae9650073535778c30ec6e",
-  measurementId: "G-MG7HPPV4MS",
 };
 
 export const app = initializeApp(firebaseConfig);

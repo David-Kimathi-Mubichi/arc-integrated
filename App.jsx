@@ -3,9 +3,16 @@ import CustomCursor from "./components/CustomCursor";
 import MenuToggle from "./components/MenuToggle";
 import PageLoader from "./components/PageLoader";
 import ServiceCard from "./components/ServiceCard";
-import { CONTACT_EMAIL, WHATSAPP_URL } from "./contact";
+import ContactLoader from "./components/ContactLoader";
+import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_URL } from "./contact";
 import { CONTACT_SUBMISSION_LIMITS } from "./contactValidation";
 import { submitContactEnquiry } from "./contactSubmission";
+import {
+  CONTACT_EMAIL_ENDPOINT,
+  createEmailDraftUrl,
+  createWhatsAppUrl,
+  sendContactEmailThroughAppsScript,
+} from "./contactDelivery";
 import "./App.css";
 
 const services = [
@@ -97,11 +104,6 @@ const faqs = [
     question: "How are projects priced and scheduled?",
     answer:
       "Cost and timing depend on the requirements, scope and complexity. We discuss these after understanding the work; no fixed prices or delivery dates are implied by this website.",
-  },
-  {
-    question: "Can I use the contact form to send a request?",
-    answer:
-      "Yes. The form sends your project enquiry to ARC Integrated using Firebase Firestore so it can be reviewed and answered. Please do not include confidential or sensitive information.",
   },
 ];
 
@@ -258,7 +260,9 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedService, setSelectedService] = useState("");
   const [formFeedback, setFormFeedback] = useState("");
+  const [showWhatsAppFallback, setShowWhatsAppFallback] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeDeliveryMethod, setActiveDeliveryMethod] = useState("");
   const [currentTime, setCurrentTime] = useState(() => new Date());
 
   useEffect(() => {
@@ -309,28 +313,89 @@ function App() {
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
+    const deliveryMethod = event.nativeEvent.submitter?.value;
+    const submission = {
+      name: String(formData.get("name") ?? "").trim(),
+      email: String(formData.get("email") ?? "").trim(),
+      organisation: String(formData.get("organisation") ?? "").trim(),
+      service: String(formData.get("service") ?? "").trim(),
+      // Keep the legacy Firestore field empty; the form no longer collects a budget.
+      budget: "",
+      description: String(formData.get("description") ?? "").trim(),
+      website: String(formData.get("website") ?? "").trim(),
+    };
+    if (deliveryMethod !== "email" && deliveryMethod !== "whatsapp") {
+      setFormFeedback("Choose email or WhatsApp to continue.");
+      setShowWhatsAppFallback(false);
+      return;
+    }
+    if (submission.website) return;
+
+    const channelWindow = deliveryMethod === "whatsapp" ||
+      (deliveryMethod === "email" && !CONTACT_EMAIL_ENDPOINT)
+      ? window.open("about:blank", "_blank")
+      : null;
+    if (channelWindow) channelWindow.opener = null;
+    if ((deliveryMethod === "whatsapp" || !CONTACT_EMAIL_ENDPOINT) && !channelWindow) {
+      setFormFeedback(deliveryMethod === "whatsapp"
+        ? "Allow pop-ups to open WhatsApp, or choose email. Your enquiry has not been submitted."
+        : "Allow pop-ups to open your email app, or choose WhatsApp. Your enquiry has not been submitted.");
+      setShowWhatsAppFallback(deliveryMethod === "email");
+      return;
+    }
+
     setIsSubmitting(true);
+    setActiveDeliveryMethod(deliveryMethod);
     setFormFeedback("");
+    setShowWhatsAppFallback(false);
+    let savedToFirestore = false;
 
     try {
-      await submitContactEnquiry({
-        name: formData.get("name"),
-        email: formData.get("email"),
-        organisation: formData.get("organisation"),
-        service: formData.get("service"),
-        budget: formData.get("budget"),
-        description: formData.get("description"),
-      });
+      await submitContactEnquiry(submission);
+      savedToFirestore = true;
       form.reset();
       setSelectedService("");
-      setFormFeedback("Thanks for getting in touch. Your enquiry has been sent.");
+
+      if (deliveryMethod === "email" && CONTACT_EMAIL_ENDPOINT) {
+        await sendContactEmailThroughAppsScript(CONTACT_EMAIL_ENDPOINT, submission);
+        setFormFeedback("We’ve received your enquiry and sent you a confirmation email. If it doesn’t arrive, message us on WhatsApp.");
+        setShowWhatsAppFallback(true);
+      } else if (deliveryMethod === "email") {
+        channelWindow.location.href = createEmailDraftUrl(submission, CONTACT_EMAIL);
+        setFormFeedback("Your email draft is ready. Review it and press Send in your email app.");
+        setShowWhatsAppFallback(true);
+      } else if (deliveryMethod === "whatsapp") {
+        channelWindow.location.href = createWhatsAppUrl(submission, WHATSAPP_URL);
+        setFormFeedback("Your WhatsApp message is ready. Review it and press Send in WhatsApp.");
+      }
     } catch (error) {
+      channelWindow?.close();
       console.error("Failed to submit contact enquiry.", error);
-      setFormFeedback(error.code === "invalid-contact-submission"
-        ? "Please check the required fields and try again."
-        : "We couldn't send your enquiry. Your details are still in the form; please try again.");
+      let message = "We couldn't save your enquiry. Your details are still in the form; please try again.";
+      let offerWhatsApp = false;
+      if (error?.code === "invalid-contact-submission") {
+        message = "Please check the required fields and try again.";
+      } else if (savedToFirestore && deliveryMethod === "email") {
+        const delivery = error?.deliveryStatus;
+        if (delivery?.notificationSent && !delivery?.confirmationSent) {
+          message = "We’ve received your enquiry, but couldn’t confirm your email. Please check your inbox or message us on WhatsApp.";
+        } else if (!delivery?.notificationSent && delivery?.confirmationSent) {
+          message = "A confirmation email was sent to you, but we couldn’t confirm delivery to our team. Please message us on WhatsApp so we can follow up.";
+        } else if (delivery) {
+          message = "We’ve received your enquiry, but couldn’t confirm both emails. Please check your inbox or message us on WhatsApp.";
+        } else {
+          message = "We’ve received your enquiry, but couldn’t confirm email delivery. Please check your inbox before sending again, or message us on WhatsApp.";
+        }
+        offerWhatsApp = true;
+      } else if (savedToFirestore) {
+        message = "We’ve received your enquiry, but WhatsApp couldn’t be opened. You can try the WhatsApp link below.";
+        offerWhatsApp = true;
+      }
+      setFormFeedback(message);
+      setShowWhatsAppFallback(offerWhatsApp);
     } finally {
       setIsSubmitting(false);
+      setActiveDeliveryMethod("");
     }
   }
 
@@ -695,37 +760,13 @@ function App() {
           <div className="section-shell contact-layout">
             <div className="contact-copy">
               <p className="eyebrow"><span className="eyebrow-line" />Start a conversation</p>
-              <h2>Let’s build<br />something<br /><em>that works.</em></h2>
+              <h2>Let’s build{" "}<br />something{" "}<br /><em>that works.</em></h2>
               <p className="contact-intro">
                 Have an idea, a business challenge or a technology requirement?
                 Tell us what you need and let’s work towards the right solution.
               </p>
-              <div className="contact-details">
-                <div>
-                  <span className="detail-label">EMAIL</span>
-                  <a className="detail-value" href={`mailto:${CONTACT_EMAIL}`}>
-                    <ContactIcon type="email" />
-                    {CONTACT_EMAIL}
-                  </a>
-                </div>
-                <div>
-                  <span className="detail-label">WHATSAPP</span>
-                  <a
-                    className="detail-value whatsapp-link"
-                    href={WHATSAPP_URL}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    <ContactIcon type="whatsapp" />
-                    Add your WhatsApp link <ArrowIcon diagonal />
-                  </a>
-                </div>
-              </div>
-              <p className="contact-placeholder-note">
-                Sample contact details—replace the email and WhatsApp link before launch.
-              </p>
             </div>
-            <form className="contact-form" onSubmit={handleSubmit}>
+            <form className="contact-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
               <div className="form-heading">
                 <span className="form-timestamp" aria-live="off">
                   {formatProjectTimestamp(currentTime)}
@@ -740,6 +781,7 @@ function App() {
                   name="name"
                   placeholder="Your name"
                   required
+                  disabled={isSubmitting}
                 />
               </label>
               <label>
@@ -748,9 +790,10 @@ function App() {
                   autoComplete="email"
                   maxLength={CONTACT_SUBMISSION_LIMITS.email}
                   name="email"
-                  placeholder="you-remail@example.com"
+                  placeholder="name@example.com"
                   required
                   type="email"
+                  disabled={isSubmitting}
                 />
               </label>
               <label>
@@ -760,35 +803,27 @@ function App() {
                   maxLength={CONTACT_SUBMISSION_LIMITS.organisation}
                   name="organisation"
                   placeholder="Where you work (optional)"
+                  disabled={isSubmitting}
                 />
               </label>
-              <div className="form-row">
-                <label>
-                  <span>Service required <b>*</b></span>
-                  <select
-                    name="service"
-                    onChange={(event) => setSelectedService(event.target.value)}
-                    required
-                    value={selectedService}
-                  >
-                    <option value="" disabled>Select a service</option>
-                    {services.map((service) => (
-                      <option key={service.number} value={service.title}>
-                        {service.title}
-                      </option>
-                    ))}
-                    <option value="Not sure yet">Not sure yet</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Project budget</span>
-                  <input
-                    maxLength={CONTACT_SUBMISSION_LIMITS.budget}
-                    name="budget"
-                    placeholder="Optional"
-                  />
-                </label>
-              </div>
+              <label>
+                <span>Service required <b>*</b></span>
+                <select
+                  name="service"
+                  onChange={(event) => setSelectedService(event.target.value)}
+                  required
+                  value={selectedService}
+                  disabled={isSubmitting}
+                >
+                  <option value="" disabled>Select a service</option>
+                  {services.map((service) => (
+                    <option key={service.number} value={service.title}>
+                      {service.title}
+                    </option>
+                  ))}
+                  <option value="Not sure yet">Not sure yet</option>
+                </select>
+              </label>
               <label>
                 <span>Tell us about your project <b>*</b></span>
                 <textarea
@@ -797,23 +832,54 @@ function App() {
                   required
                   maxLength={CONTACT_SUBMISSION_LIMITS.description}
                   rows="4"
+                  disabled={isSubmitting}
                 />
               </label>
-              <button
-                className="button button--accent form-submit"
-                disabled={isSubmitting}
-                type="submit"
-              >
-                {isSubmitting ? "Sending enquiry..." : "Send project enquiry"} <ArrowIcon />
-              </button>
-              <p className="form-disclaimer">
-                Submitting sends your details to ARC Integrated and stores them
-                in Firebase Firestore so we can respond. Do not include
-                confidential or sensitive information.
-              </p>
-              {formFeedback && (
-                <p className="form-feedback" role="status">{formFeedback}</p>
-              )}
+              <label className="contact-honeypot" aria-hidden="true">
+                <span>Website</span>
+                <input autoComplete="off" name="website" tabIndex={-1} disabled={isSubmitting} />
+              </label>
+              <div className="contact-delivery">
+                <span className="contact-delivery__label">Choose how you’d like to reach us</span>
+                <div className="contact-delivery__actions">
+                  <button
+                    className="button button--accent form-submit contact-delivery__button"
+                    disabled={isSubmitting}
+                    name="deliveryMethod"
+                    type="submit"
+                    value="email"
+                  >
+                    <ContactIcon type="email" /> Send via email <ArrowIcon />
+                  </button>
+                  <button
+                    className="button contact-delivery__button contact-delivery__button--whatsapp"
+                    disabled={isSubmitting}
+                    name="deliveryMethod"
+                    type="submit"
+                    value="whatsapp"
+                  >
+                    <ContactIcon type="whatsapp" /> Send via WhatsApp <ArrowIcon diagonal />
+                  </button>
+                </div>
+                {isSubmitting ? (
+                  <ContactLoader
+                    message={activeDeliveryMethod === "whatsapp"
+                      ? "Preparing your WhatsApp message…"
+                      : CONTACT_EMAIL_ENDPOINT
+                        ? "Sending your message…"
+                        : "Opening your email draft…"}
+                  />
+                ) : formFeedback ? (
+                  <div className="contact-response" role="status" aria-live="polite">
+                    <p>{formFeedback}</p>
+                    {showWhatsAppFallback && (
+                      <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                        Message us on WhatsApp <ArrowIcon diagonal />
+                      </a>
+                    )}
+                  </div>
+                ) : null}
+              </div>
             </form>
           </div>
         </section>
@@ -848,9 +914,9 @@ function App() {
                 <ContactIcon type="email" />
                 {CONTACT_EMAIL}
               </a>
-              <a href={WHATSAPP_URL} rel="noreferrer" target="_blank">
+              <a href={WHATSAPP_URL} rel="noopener noreferrer" target="_blank">
                 <ContactIcon type="whatsapp" />
-                WhatsApp link placeholder
+                {CONTACT_PHONE}
               </a>
               <span>Social profiles to be added</span>
             </div>
