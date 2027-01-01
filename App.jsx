@@ -260,6 +260,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedService, setSelectedService] = useState("");
   const [formFeedback, setFormFeedback] = useState("");
+  const [feedbackPhase, setFeedbackPhase] = useState("");
   const [showWhatsAppFallback, setShowWhatsAppFallback] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeDeliveryMethod, setActiveDeliveryMethod] = useState("");
@@ -304,6 +305,21 @@ function App() {
       "ARC Integrated delivers practical software, hardware and custom technology solutions for businesses and individuals.";
   }, []);
 
+  useEffect(() => {
+    if (feedbackPhase !== "success") return undefined;
+    const fadeTimer = window.setTimeout(() => setFeedbackPhase("fading"), 4500);
+    return () => window.clearTimeout(fadeTimer);
+  }, [feedbackPhase]);
+
+  useEffect(() => {
+    if (feedbackPhase !== "fading") return undefined;
+    const dismissTimer = window.setTimeout(() => {
+      setFormFeedback("");
+      setFeedbackPhase("");
+    }, 700);
+    return () => window.clearTimeout(dismissTimer);
+  }, [feedbackPhase]);
+
   function chooseService(service) {
     setSelectedService(service);
     setMenuOpen(false);
@@ -326,6 +342,7 @@ function App() {
     };
     if (deliveryMethod !== "email" && deliveryMethod !== "whatsapp") {
       setFormFeedback("Choose email or WhatsApp to continue.");
+      setFeedbackPhase("");
       setShowWhatsAppFallback(false);
       return;
     }
@@ -340,6 +357,7 @@ function App() {
       setFormFeedback(deliveryMethod === "whatsapp"
         ? "Allow pop-ups to open WhatsApp, or choose email. Your enquiry has not been submitted."
         : "Allow pop-ups to open your email app, or choose WhatsApp. Your enquiry has not been submitted.");
+      setFeedbackPhase("");
       setShowWhatsAppFallback(deliveryMethod === "email");
       return;
     }
@@ -347,6 +365,7 @@ function App() {
     setIsSubmitting(true);
     setActiveDeliveryMethod(deliveryMethod);
     setFormFeedback("");
+    setFeedbackPhase("");
     setShowWhatsAppFallback(false);
     let savedToFirestore = false;
 
@@ -359,14 +378,17 @@ function App() {
       if (deliveryMethod === "email" && CONTACT_EMAIL_ENDPOINT) {
         await sendContactEmailThroughAppsScript(CONTACT_EMAIL_ENDPOINT, submission);
         setFormFeedback("We’ve received your enquiry and sent you a confirmation email.");
+        setFeedbackPhase("success");
         setShowWhatsAppFallback(false);
       } else if (deliveryMethod === "email") {
         channelWindow.location.href = createEmailDraftUrl(submission, CONTACT_EMAIL);
         setFormFeedback("Your email draft is ready. Review it and press Send in your email app.");
+        setFeedbackPhase("");
         setShowWhatsAppFallback(true);
       } else if (deliveryMethod === "whatsapp") {
         channelWindow.location.href = createWhatsAppUrl(submission, WHATSAPP_URL);
         setFormFeedback("Your WhatsApp message is ready. Review it and press Send in WhatsApp.");
+        setFeedbackPhase("");
       }
     } catch (error) {
       channelWindow?.close();
@@ -392,6 +414,7 @@ function App() {
         offerWhatsApp = true;
       }
       setFormFeedback(message);
+      setFeedbackPhase("");
       setShowWhatsAppFallback(offerWhatsApp);
     } finally {
       setIsSubmitting(false);
@@ -427,7 +450,7 @@ function App() {
               href="#contact"
               onClick={() => setMenuOpen(false)}
             >
-              Start a Conversation <ArrowIcon />
+              Have an enquiry? <ArrowIcon />
             </a>
           </nav>
         </div>
@@ -862,7 +885,11 @@ function App() {
                   </button>
                 </div>
                 {!isSubmitting && formFeedback ? (
-                  <div className="contact-response" role="status" aria-live="polite">
+                  <div
+                    className={`contact-response${feedbackPhase === "fading" ? " contact-response--fading" : ""}`}
+                    role="status"
+                    aria-live="polite"
+                  >
                     <p>{formFeedback}</p>
                     {showWhatsAppFallback && (
                       <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
@@ -913,15 +940,24 @@ function App() {
             </div>
             <div className="footer-column">
               <span className="footer-label">GET IN TOUCH</span>
-              <a href={`mailto:${CONTACT_EMAIL}`}>
-                <ContactIcon type="email" />
-                {CONTACT_EMAIL}
-              </a>
-              <a href={WHATSAPP_URL} rel="noopener noreferrer" target="_blank">
-                <ContactIcon type="whatsapp" />
-                {CONTACT_PHONE}
-              </a>
-              <span>Social profiles to be added</span>
+              <div className="footer-contact-icons">
+                <a
+                  aria-label={`Email ARC Integrated at ${CONTACT_EMAIL}`}
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  title="Email ARC Integrated"
+                >
+                  <ContactIcon type="email" />
+                </a>
+                <a
+                  aria-label={`WhatsApp ARC Integrated at ${CONTACT_PHONE}`}
+                  href={WHATSAPP_URL}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  title="WhatsApp ARC Integrated"
+                >
+                  <ContactIcon type="whatsapp" />
+                </a>
+              </div>
             </div>
           </div>
           <div className="footer-bottom">

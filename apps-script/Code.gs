@@ -25,7 +25,11 @@ function doPost(event) {
     if (MailApp.getRemainingDailyQuota() < 1) {
       throw new Error("Email quota is unavailable.");
     }
-    const receivedAt = new Date().toISOString();
+    const receivedAt = Utilities.formatDate(
+      new Date(),
+      "Africa/Nairobi",
+      "dd MMM yyyy, HH:mm:ss 'EAT'"
+    );
 
     try {
       MailApp.sendEmail({
@@ -83,7 +87,7 @@ function notificationText_(submission, receivedAt) {
     "Email: " + submission.email,
     "Company or organisation: " + (submission.organisation || "Not provided"),
     "Service: " + submission.service,
-    "Received (UTC): " + receivedAt,
+    "Received (East Africa Time): " + receivedAt,
     "",
     "Request:",
     submission.description,
@@ -96,7 +100,7 @@ function notificationHtml_(submission, receivedAt) {
     detailRow_("Email", '<a href="mailto:' + escapeHtml_(submission.email) + '">' + escapeHtml_(submission.email) + "</a>"),
     detailRow_("Company or organisation", escapeHtml_(submission.organisation || "Not provided")),
     detailRow_("Service", escapeHtml_(submission.service)),
-    detailRow_("Received (UTC)", escapeHtml_(receivedAt)),
+    detailRow_("Received (East Africa Time)", escapeHtml_(receivedAt)),
   ].join("");
   const request = escapeHtml_(submission.description).replace(/\r?\n/g, "<br>");
 
