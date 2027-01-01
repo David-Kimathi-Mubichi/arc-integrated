@@ -56,11 +56,10 @@ export function sendContactEmailThroughAppsScript(endpoint, submission) {
     }
 
     function handleMessage(event) {
-      if (event.source !== frame.contentWindow) return;
       if (event.data?.source !== "arc-contact-email" || event.data.requestId !== requestId) return;
 
       cleanup();
-      if (event.data.ok && event.data.notificationSent && event.data.confirmationSent) {
+      if (event.data.notificationSent && event.data.confirmationSent) {
         resolve(event.data);
         return;
       }

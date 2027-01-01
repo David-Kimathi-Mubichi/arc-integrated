@@ -358,8 +358,8 @@ function App() {
 
       if (deliveryMethod === "email" && CONTACT_EMAIL_ENDPOINT) {
         await sendContactEmailThroughAppsScript(CONTACT_EMAIL_ENDPOINT, submission);
-        setFormFeedback("We’ve received your enquiry and sent you a confirmation email. If it doesn’t arrive, message us on WhatsApp.");
-        setShowWhatsAppFallback(true);
+        setFormFeedback("We’ve received your enquiry and sent you a confirmation email.");
+        setShowWhatsAppFallback(false);
       } else if (deliveryMethod === "email") {
         channelWindow.location.href = createEmailDraftUrl(submission, CONTACT_EMAIL);
         setFormFeedback("Your email draft is ready. Review it and press Send in your email app.");
@@ -427,7 +427,7 @@ function App() {
               href="#contact"
               onClick={() => setMenuOpen(false)}
             >
-              Speak with a Consultant <ArrowIcon />
+              Start a Conversation <ArrowIcon />
             </a>
           </nav>
         </div>

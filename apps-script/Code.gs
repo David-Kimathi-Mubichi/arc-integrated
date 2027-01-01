@@ -102,7 +102,11 @@ function notificationHtml_(submission, receivedAt) {
 
   return [
     '<div style="margin:0;padding:32px 16px;background:#eef2f6;font-family:Arial,sans-serif;color:#243447">',
-    '<div style="max-width:560px;margin:0 auto;padding:28px;background:#fff;border:1px solid #e3e8ee">',
+    '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e3e8ee">',
+    '<div style="padding:20px 28px;background:#153b34;border-bottom:4px solid #39d4bd">',
+    emailBrandHtml_(),
+    '</div>',
+    '<div style="padding:28px">',
     '<h2 style="margin:0 0 10px;color:#173b72;font-size:22px">New website enquiry</h2>',
     '<p style="margin:0 0 24px;color:#526173;font-size:14px">A message has been received through the ARC Integrated website.</p>',
     '<table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px">',
@@ -113,8 +117,22 @@ function notificationHtml_(submission, receivedAt) {
     '<div style="color:#243447;font-size:14px;line-height:1.65">' + request + '</div>',
     '</div>',
     '</div>',
+    '</div>',
     '<p style="max-width:560px;margin:12px auto 0;color:#718096;font-size:11px">Sent from the ARC Integrated website contact form.</p>',
     '</div>',
+  ].join("");
+}
+
+function emailBrandHtml_() {
+  const bar = "border:1px solid #f8f6ed;border-bottom:0;font-size:0;line-height:0";
+  return [
+    '<table role="presentation" cellspacing="0" cellpadding="0" style="border-collapse:collapse"><tr>',
+    '<td valign="bottom" style="padding-right:3px"><table role="presentation" cellspacing="0" cellpadding="0"><tr><td width="6" height="10" style="width:6px;height:10px;' + bar + '"></td></tr></table></td>',
+    '<td valign="bottom" style="padding-right:3px"><table role="presentation" cellspacing="0" cellpadding="0"><tr><td width="6" height="17" style="width:6px;height:17px;' + bar + '"></td></tr></table></td>',
+    '<td valign="bottom"><table role="presentation" cellspacing="0" cellpadding="0"><tr><td width="6" height="24" style="width:6px;height:24px;' + bar + '"></td></tr></table></td>',
+    '<td style="padding-left:10px;color:#f8f6ed;font-size:18px;font-weight:700;letter-spacing:1.4px">ARC</td>',
+    '<td style="padding-left:7px;color:#65dfcb;font-size:10px;font-weight:600;letter-spacing:2px">INTEGRATED</td>',
+    '</tr></table>',
   ].join("");
 }
 
@@ -143,7 +161,7 @@ function confirmationHtml_(submission) {
     '<tr><td align="center" style="padding:36px 14px">',
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;border-collapse:separate;border-spacing:0;background:#fffefa;border:1px solid #e2e5dc">',
     '<tr><td style="padding:24px 32px;background:#153b34;border-bottom:4px solid #39d4bd">',
-    '<div style="color:#f8f6ed;font-size:18px;font-weight:700;letter-spacing:1.4px">ARC <span style="color:#65dfcb;font-size:11px;letter-spacing:2px">INTEGRATED</span></div>',
+    emailBrandHtml_(),
     '</td></tr>',
     '<tr><td style="padding:36px 32px 30px">',
     '<p style="margin:0 0 10px;color:#287e70;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase">Enquiry received</p>',
