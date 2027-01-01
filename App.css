@@ -1686,16 +1686,13 @@ h2 {
   width: 40px;
   height: 40px;
   place-items: center;
-  border: 1px solid rgba(244, 240, 230, 0.25);
   color: #c3ccc4;
-  transition: color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  transition: color 180ms ease;
 }
 
 .footer-contact-icons a:hover,
 .footer-contact-icons a:focus-visible {
-  border-color: var(--accent-light);
   color: var(--accent-light);
-  transform: translateY(-2px);
 }
 
 .footer-contact-icons .contact-icon {
