@@ -5,10 +5,7 @@ MIT License, Copyright (c) mobinkakei (Mobeen) */
   align-items: center;
   flex-direction: column;
   gap: 10px;
-  padding: 13px 12px;
-  border-left: 2px solid var(--accent-ink, #087f70);
-  color: var(--forest, #142c27);
-  background: #eeeadf;
+  color: #fff;
   text-align: center;
 }
 
@@ -17,7 +14,7 @@ MIT License, Copyright (c) mobinkakei (Mobeen) */
   z-index: 1;
   width: 200px;
   height: 60px;
-  background: var(--forest, #142c27);
+  background: transparent;
 }
 
 .contact-loader__circle {
@@ -69,6 +66,7 @@ MIT License, Copyright (c) mobinkakei (Mobeen) */
 }
 
 .contact-loader__message {
+  font-weight: 600;
   font-size: 11px;
   line-height: 1.5;
 }

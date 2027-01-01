@@ -861,15 +861,7 @@ function App() {
                     <ContactIcon type="whatsapp" /> Send via WhatsApp <ArrowIcon diagonal />
                   </button>
                 </div>
-                {isSubmitting ? (
-                  <ContactLoader
-                    message={activeDeliveryMethod === "whatsapp"
-                      ? "Preparing your WhatsApp message…"
-                      : CONTACT_EMAIL_ENDPOINT
-                        ? "Sending your message…"
-                        : "Opening your email draft…"}
-                  />
-                ) : formFeedback ? (
+                {!isSubmitting && formFeedback ? (
                   <div className="contact-response" role="status" aria-live="polite">
                     <p>{formFeedback}</p>
                     {showWhatsAppFallback && (
@@ -880,6 +872,17 @@ function App() {
                   </div>
                 ) : null}
               </div>
+              {isSubmitting && (
+                <div className="contact-sending-overlay">
+                  <ContactLoader
+                    message={activeDeliveryMethod === "whatsapp"
+                      ? "Preparing your WhatsApp message…"
+                      : CONTACT_EMAIL_ENDPOINT
+                        ? "Sending your message…"
+                        : "Opening your email draft…"}
+                  />
+                </div>
+              )}
             </form>
           </div>
         </section>
