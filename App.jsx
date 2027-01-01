@@ -260,6 +260,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [selectedService, setSelectedService] = useState("");
+  const [openFaqIndex, setOpenFaqIndex] = useState(null);
   const [formFeedback, setFormFeedback] = useState("");
   const [feedbackPhase, setFeedbackPhase] = useState("");
   const [showWhatsAppFallback, setShowWhatsAppFallback] = useState(false);
@@ -808,12 +809,39 @@ function App() {
               </p>
             </div>
             <div className="faq-list">
-              {faqs.map(({ question, answer }) => (
-                <details className="faq-item" key={question}>
-                  <summary>{question}</summary>
-                  <p>{answer}</p>
-                </details>
-              ))}
+              {faqs.map(({ question, answer }, index) => {
+                const isOpen = openFaqIndex === index;
+                const answerId = `faq-answer-${index}`;
+
+                return (
+                  <section className="faq-item" key={question}>
+                    <h3 className="faq-item__heading">
+                      <button
+                        aria-controls={answerId}
+                        aria-expanded={isOpen}
+                        className="faq-item__trigger"
+                        onClick={() => setOpenFaqIndex(isOpen ? null : index)}
+                        type="button"
+                      >
+                        <span>{question}</span>
+                        <span aria-hidden="true" className="faq-item__icon">
+                          {isOpen ? "−" : "+"}
+                        </span>
+                      </button>
+                    </h3>
+                    <div
+                      aria-hidden={!isOpen}
+                      className={`faq-item__answer${isOpen ? " faq-item__answer--open" : ""}`}
+                      id={answerId}
+                      inert={!isOpen}
+                    >
+                      <div className="faq-item__answer-inner">
+                        <p>{answer}</p>
+                      </div>
+                    </div>
+                  </section>
+                );
+              })}
             </div>
           </div>
         </section>
